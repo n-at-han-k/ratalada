@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require_relative "lib/ratalada/version"
+require_relative "lib/ratalada/sinatra/version"
 
 Gem::Specification.new do |spec|
   spec.name = "ratalada-sinatra"
-  spec.version = Ratalada::VERSION
+  spec.version = Ratalada::Sinatra::VERSION
   spec.authors = ["Nathan K"]
   spec.email = ["nathankidd@hey.com"]
 
@@ -28,11 +28,12 @@ Gem::Specification.new do |spec|
   # Sinatra adapter file.
   spec.files = %w[
     lib/ratalada/sinatra.rb
+    lib/ratalada/sinatra/version.rb
     LICENSE
   ]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "ratalada", Ratalada::VERSION
+  spec.add_dependency "ratalada", "~> 1.0"
   spec.add_dependency "sinatra"
 
   spec.add_development_dependency "minitest", "~> 5.0"

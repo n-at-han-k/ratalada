@@ -51,8 +51,12 @@ Run it twice on ONE build first. That control should report 0 differing (or 1
 mid-animation `opacity`); more than that means the page had not settled and
 the comparison is noise, not a finding.
 
-`style-diff.md` is the last run. It is not zero, so the conversion is not
-applied.
+`style-diff.md` is the last run: 0 of 701 elements visibly differ.
+
+`run.sh` does the whole thing, and resets to the `swagger-fork-pristine` tag
+first -- running the passes over an already-converted tree finds nothing and
+reports 0%, which wasted an afternoon. `--baseline-only` stops after the
+reset, which is how the "before" capture is taken.
 
 `fork.py` is separate: it is how the vendored source was laid out in the first
 place. Read its docstring before running it.

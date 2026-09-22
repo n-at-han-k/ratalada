@@ -202,6 +202,8 @@ css.walkRules((rule) => {
     const hostSideBits = host.classes.slice(1).map((extra) => `[&.${esc(extra)}]:`)
     variantBits.push(...hostSideBits)
 
+    if (/[[\]]/.test(hostText)) { residue.push([raw.trim(), "attribute selector on the host"]); continue }
+
     const hostClass = host.classes[0]
     const hosts = nodes.filter((n) => n.classes.includes(hostClass))
     if (!hosts.length) { noTarget++; residue.push([raw.trim(), `no jsx node for .${hostClass}`]); continue }
@@ -239,6 +241,13 @@ css.walkRules((rule) => {
           for (const p of host.pseudos) variantBits.push(PSEUDO_OK[p] ? `${PSEUDO_OK[p]}:` : `${p}:`)
           variantBits.push(`[${esc(hostText.replace(/:[-\w()]+/g, ""))}_&]:`)
         }
+      } else if (/[[\]]/.test(rest)) {
+        // `[&_input[type=text]]:` -- a bracket inside an arbitrary variant is
+        // not parseable by tailwind, so the utility compiles to nothing and
+        // the declaration is silently lost. That emptied the auth modal's
+        // inputs of their min-width.
+        residue.push([raw.trim(), "attribute selector cannot be a variant"])
+        continue
       } else {
         // The condition survives as a condition, on the host.
         variantBits.push(`[&${rest.startsWith(">") || rest.startsWith("+") || rest.startsWith("~") ? "" : "_"}${esc(rest).replace(/\s+/g, "_")}]:`)
@@ -330,7 +339,7 @@ for (const [id, buckets] of applied) {
 
 // ── pass 4: cascade, then utilities ────────────────────────────────────
 const plan = {}          // file -> [{ nodeId, tag, classes, add: [...] }]
-let utilities = 0, failedProps = {}
+let utilities = 0, failedProps = {}, malformed = 0
 for (const [id, buckets] of applied) {
   const n = nodes[id]
   const add = []
@@ -341,7 +350,17 @@ for (const [id, buckets] of applied) {
     for (const d of list) winner.set(d.prop, d.value)
     const { success, failed } = gen(Object.fromEntries(winner))
     for (const f of failed) failedProps[f] = (failedProps[f] ?? 0) + 1
-    const us = (success ? success.split(/\s+/).filter(Boolean) : []).map((u) => variant + repair(u))
+    const wellFormed = (u) => {
+      let depth = 0
+      for (const ch of u) {
+        if (ch === "[") { if (++depth > 1) return false }
+        else if (ch === "]") depth--
+      }
+      return depth === 0
+    }
+    const us = (success ? success.split(/\s+/).filter(Boolean) : [])
+      .map((u) => variant + repair(u))
+      .filter((u) => { if (wellFormed(u)) return true; malformed++; return false })
     add.push(...us)
     utilities += us.length
   }
@@ -384,7 +403,7 @@ console.log(`  ancestry unprovable, unhoistable         ${unprovableCount - hois
 console.log(`  demoted for cascade    ${demoted.size}`)
 console.log(`residue (stays as css)   ${residue.length}`)
 console.log(`\nelements receiving utilities ${sizes.length} in ${Object.keys(plan).length} files`)
-console.log(`utilities emitted            ${utilities}`)
+console.log(`utilities emitted            ${utilities}${malformed ? `  (${malformed} malformed, dropped)` : ""}`)
 console.log(`className length: max ${sizes[0] ?? 0}, median ${sizes[Math.floor(sizes.length / 2)] ?? 0}`)
 const before = readFileSync(SHEET, "utf8").length
 const after = readFileSync(path.join(OUT, "remaining.css"), "utf8").length

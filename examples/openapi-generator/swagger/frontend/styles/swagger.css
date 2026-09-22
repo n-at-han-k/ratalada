@@ -712,6 +712,10 @@
   font-family: sans-serif;
   color: #3b4151;
 }
+.swagger-ui .btn[disabled] {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
 .swagger-ui .btn:hover {
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
 }
@@ -1649,6 +1653,10 @@
 .swagger-ui .auth-container .wrapper {
   margin: 0;
   padding: 0;
+}
+.swagger-ui .auth-container input[type=text],
+.swagger-ui .auth-container input[type=password] {
+  min-width: 230px;
 }
 .swagger-ui .auth-container .errors {
   font-size: 12px;

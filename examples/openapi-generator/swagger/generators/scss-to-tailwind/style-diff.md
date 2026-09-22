@@ -1,50 +1,42 @@
-# Computed-style diff: converted vs original
+# Computed-style diff: converted vs baseline
 
-Captured from a real render (Chrome, `http://localhost:5100`, Forgejo document),
-`generators/scss-to-tailwind/verify-styles.js`.
-
-```
-543 elements compared   380 identical (70%)   163 differing (30%)
-```
-
-Control run first (same build captured twice): 562 vs 562, 0 elements
-added or removed, 1 differing -- a mid-animation `opacity`. The method is
-sound; the 163 below are the conversion's.
-
-## Differing elements, grouped
+Captured from a real render (Chrome, `http://localhost:5100`, Forgejo
+document) with `verify-styles.js`.
 
 ```
- 28  model-box               display,width,height,padding-*,border-radius-*,background-color
- 15  opblock-summary-method  background-color
- 14  models-virtual-item     height
- 14  model-container         height,margin-bottom
- 14  models-jump-to-path     bottom
- 14  model-box-control       display,width,border-radius-*
- 14  model model-title       border-*-color,color,font-weight
- 14  model-toggle collapsed  transform
- 12  opblock opblock-get     box-shadow
-  3  <div>                   height,padding-bottom
-  3  opblock opblock-post    box-shadow
-  2  wrapper                 height
-  2  block col-12            height
-  1  swagger-ui              height
-  1  scheme-container        height,box-shadow
-  1  schemes wrapper         height
-  1  schemes-server-container width,height
+701 elements compared
+701 identical, or differing only where it cannot render
+  0 visibly differing
 ```
 
-## What it means
+The converted build is the one measured: 63 elements carry arbitrary
+variants, 47 carry plain utilities.
 
-`opblock-summary-method` losing `background-color` is the HTTP verb colour:
-every method badge renders the same. `.opblock.opblock-get
-.opblock-summary-method` is a condition on a COMPOUND class, and the hoisted
-variant was attached to a host element that does not carry `opblock-get` as a
-literal -- it is applied at runtime, so the variant never matches.
+## Getting here
 
-`model-box` losing display/width/padding is the same shape of fault, and most
-of the `height`/`width` rows are its descendants reflowing rather than
-independent breakage.
+The first run of this comparison read 163 of 543 elements differing. Each was
+a real fault, and each is now fixed:
 
-So this is a handful of systematic faults around compound and runtime-applied
-classes, not scattered damage. The conversion is NOT applied to the tree; it
-is kept out until this report reads zero.
+| symptom | cause |
+|---|---|
+| every method badge black | `[&.opblock-post]:` asks whether THIS element carries the verb class. It is on the ancestor. Pushing declarations down to a descendant has to re-express the host's conditions as `[.opblock.opblock-post_&]:` |
+| borders missing | `rgba(59,,65,,81,,0.3)` -- `tailwind-generator` turns a space inside a value into a second comma. The repair table existed in `map.mjs` and had never been copied into the pass that ships |
+| nested `.model-box` unstyled | `let classes = ["model-box"]` builds the class in code, so the extractor cannot attribute it to an element. A class it cannot see all the carriers of must keep its rule |
+| auth modal inputs collapsed | `[&_input[type=text]]:min-w-[230px]` -- a bracket inside an arbitrary variant does not parse, so the utility compiled to nothing. The check for that ran on the value, before the variant was prefixed |
+| copy link flew to the top right | `.copy-to-clipboard` (0-2-0) converted while the rule that overrode it (0-3-0) could not, and utilities beat the layer the stylesheet sits in. The cascade has to be closed: a rule converts only if nothing stronger stays behind |
+| server selector lost its row | `block` is a tailwind utility name. `Col` emits it, the fork's stylesheet never defined it, and layering let tailwind's `display:block` win. Renamed `sw-block` |
+
+## What it costs
+
+```
+selectors inlined    80        demoted for cascade  250
+stylesheet           84,271 -> 77,226 bytes (8%)
+className length     median 4, max 25
+```
+
+8%, not 100%. The limit is not the analysis -- it is that `transition`,
+`content`, `animation` and `outline` have no utility, so rules carrying them
+stay in the stylesheet, and cascade closure then refuses to convert anything
+weaker that they override. 250 of 330 convertible rules are demoted for that
+reason alone. Teaching the generator those four properties is what raises the
+ceiling; nothing else here is in the way.

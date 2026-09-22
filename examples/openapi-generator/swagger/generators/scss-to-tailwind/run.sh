@@ -9,6 +9,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
+# The fork as vendored, BEFORE any conversion. Not HEAD: once a converted
+# tree is committed, HEAD is the conversion and resetting to it is a no-op --
+# the passes then find nothing and report 0%, which is what happened.
+BASELINE="${BASELINE:-swagger-fork-pristine}"
+
 KEEP=(styles/application.css entrypoints/swagger.tsx lib/utils.ts lib/node-globals.ts
       hooks/use-mobile.ts types.d.ts)
 
@@ -19,7 +24,8 @@ for f in "${KEEP[@]}"; do
   cp "frontend/$f" "$tmp/$f"
 done
 
-git -C "$(git rev-parse --show-toplevel)" checkout HEAD -- "$(git rev-parse --show-prefix)frontend"
+git -C "$(git rev-parse --show-toplevel)" checkout "$BASELINE" -- "$(git rev-parse --show-prefix)frontend"
+echo "baseline $BASELINE: frontend/styles/swagger.css is $(wc -c < frontend/styles/swagger.css) bytes"
 
 for f in "${KEEP[@]}"; do
   [ -f "$tmp/$f" ] || continue
@@ -28,6 +34,21 @@ for f in "${KEEP[@]}"; do
 done
 rm -rf "$tmp"
 mkdir -p tmp/scss frontend/components/ui
+
+# Fork fixes that must survive the reset, because they are corrections to the
+# vendored source rather than products of the conversion.
+#
+# `block` is a tailwind utility name. The Col component emits it, nothing in
+# the fork's stylesheet defines it, and once that stylesheet moved into a
+# layer below utilities tailwind's `display:block` began overriding real
+# layout rules. Renaming it is the fix; it styles nothing either way.
+sed -i 's/classesAr.push("block" + deviceClass)/classesAr.push("sw-block" + deviceClass)/' \
+  frontend/components/swagger/layout-utils.jsx
+
+if [ "${1:-}" = "--baseline-only" ]; then
+  echo "baseline restored, no conversion applied"
+  exit 0
+fi
 
 echo "── graph ────────────────────────────────────────────"
 node generators/scss-to-tailwind/graph.mjs frontend tmp/scss | head -8

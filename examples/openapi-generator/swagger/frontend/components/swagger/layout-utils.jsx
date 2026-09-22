@@ -68,7 +68,7 @@ export class Col extends React.Component {
           continue
         }
 
-        classesAr.push("block" + deviceClass)
+        classesAr.push("sw-block" + deviceClass)
         classesAr.push("col-" + val + deviceClass)
       }
     }

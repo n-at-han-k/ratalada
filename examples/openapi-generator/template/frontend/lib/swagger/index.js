@@ -27,23 +27,20 @@ import SpecPlugin from "@/lib/swagger/plugins/spec/index"
 import SwaggerClientPlugin from "@/lib/swagger/plugins/swagger-client/index"
 import UtilPlugin from "@/lib/swagger/plugins/util/index"
 import ViewPlugin from "@/lib/swagger/plugins/view/index"
-import ViewLegacyPlugin from "@/lib/swagger/plugins/view-legacy/index"
 import DownloadUrlPlugin from "@/lib/swagger/plugins/download-url/index"
 import SyntaxHighlightingPlugin from "@/lib/swagger/plugins/syntax-highlighting/index"
 import VersionsPlugin from "@/lib/swagger/plugins/versions/index"
 import SafeRenderPlugin from "@/lib/swagger/plugins/safe-render/index"
 
-import {
-  defaultOptions,
-  optionsFromQuery,
-  optionsFromURL,
-  optionsFromRuntime,
-  mergeOptions,
-  inlinePluginOptionsFactorization,
-  systemOptionsFactorization,
-  typeCastOptions,
-  typeCastMappings,
-} from "@/lib/swagger/config/index"
+import defaultOptions from "@/lib/swagger/config/defaults"
+import optionsFromQuery from "@/lib/swagger/config/sources/query"
+import optionsFromURL from "@/lib/swagger/config/sources/url"
+import optionsFromRuntime from "@/lib/swagger/config/sources/runtime"
+import mergeOptions from "@/lib/swagger/config/merge"
+import inlinePluginOptionsFactorization from "@/lib/swagger/config/factorization/inline-plugin"
+import systemOptionsFactorization from "@/lib/swagger/config/factorization/system"
+import typeCastOptions from "@/lib/swagger/config/type-cast/index"
+import typeCastMappings from "@/lib/swagger/config/type-cast/mappings"
 
 function SwaggerUI(userOptions) {
   const queryOptions = optionsFromQuery()(userOptions)
@@ -166,7 +163,6 @@ SwaggerUI.plugins = {
   SwaggerClient: SwaggerClientPlugin,
   Util: UtilPlugin,
   View: ViewPlugin,
-  ViewLegacy: ViewLegacyPlugin,
   DownloadUrl: DownloadUrlPlugin,
   SyntaxHighlighting: SyntaxHighlightingPlugin,
   Versions: VersionsPlugin,

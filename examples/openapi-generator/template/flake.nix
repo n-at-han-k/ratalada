@@ -85,8 +85,17 @@
           shellHook = /* bash */ ''
             export BUNDLE_FORCE_RUBY_PLATFORM=true
 
-            # ratalada is the repository, not a gem in this bundle.
-            export RUBYLIB="$PWD/../../lib''${RUBYLIB:+:$RUBYLIB}"
+            # ratalada is the repository, not a gem in this bundle. A
+            # generated project sits at a different depth from the template
+            # it was written out of, so find the tree rather than count
+            # directories -- and if there is none, ratalada is a real gem.
+            root="$PWD"
+            while [ "$root" != "/" ] && [ ! -f "$root/lib/ratalada.rb" ]; do
+              root="$(dirname "$root")"
+            done
+            if [ -f "$root/lib/ratalada.rb" ]; then
+              export RUBYLIB="$root/lib''${RUBYLIB:+:$RUBYLIB}"
+            fi
 
             # ponytail: `pnpm install` hits the registry, so this shell is not
             # offline-reproducible the way the gems are. Pin it like the other

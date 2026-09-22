@@ -1,19 +1,32 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "allowJs": true,
-    "checkJs": false,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
-    "types": ["vite/client"],
-    "paths": { "@/*": ["./frontend/*"] }
+    "types": [
+      "vite/client"
+    ],
+    "paths": {
+      "@/*": [
+        "./frontend/*"
+      ]
+    },
+    "allowJs": true,
+    "checkJs": false
   },
-  "include": ["frontend/**/*", "vite.config.ts"]
+  "include": [
+    "frontend/**/*",
+    "vite.config.ts"
+  ]
 }

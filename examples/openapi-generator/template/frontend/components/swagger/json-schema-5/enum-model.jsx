@@ -1,4 +1,5 @@
 import React from "react"
+import PropTypes from "prop-types"
 import ImPropTypes from "react-immutable-proptypes"
 
 const EnumModel = ({ value, getComponent }) => {
@@ -13,7 +14,7 @@ const EnumModel = ({ value, getComponent }) => {
 }
 EnumModel.propTypes = {
   value: ImPropTypes.iterable,
-  getComponent: ImPropTypes.func
+  getComponent: PropTypes.func
 }
 
 export default EnumModel

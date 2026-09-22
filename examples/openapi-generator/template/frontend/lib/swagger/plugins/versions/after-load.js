@@ -2,9 +2,9 @@
  * @prettier
  */
 import win from "@/lib/swagger/window"
+import buildInfo from "@/lib/swagger/build-info"
 
 const afterLoad = () => {
-  // eslint-disable-next-line no-undef
   const { GIT_DIRTY, GIT_COMMIT, PACKAGE_VERSION, BUILD_TIME } = buildInfo
 
   win.versions = win.versions || {}

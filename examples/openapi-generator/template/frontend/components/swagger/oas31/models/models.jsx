@@ -182,7 +182,11 @@ Models.propTypes = {
     readyToScroll: PropTypes.func.isRequired,
   }).isRequired,
   fn: PropTypes.shape({
-    jsonSchema202012: PropTypes.func.shape({
+    // Upstream chains shape() off func here, which is not a thing: it throws
+    // as the module loads. Their production build strips propTypes
+    // (babel-plugin-transform-react-remove-prop-types), so the mistake never
+    // runs there. Ours keeps them -- see generators/prop-types-check.mjs.
+    jsonSchema202012: PropTypes.shape({
       useFn: PropTypes.func.isRequired,
     }).isRequired,
   }).isRequired,

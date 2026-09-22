@@ -18,7 +18,6 @@ import SpecPlugin from "@/lib/swagger/plugins/spec/index"
 import SwaggerClientPlugin from "@/lib/swagger/plugins/swagger-client/index"
 import UtilPlugin from "@/lib/swagger/plugins/util/index"
 import ViewPlugin from "@/lib/swagger/plugins/view/index"
-import ViewLegacyPlugin from "@/lib/swagger/plugins/view-legacy/index"
 import DownloadUrlPlugin from "@/lib/swagger/plugins/download-url/index"
 import SyntaxHighlightingPlugin from "@/lib/swagger/plugins/syntax-highlighting/index"
 import VersionsPlugin from "@/lib/swagger/plugins/versions/index"
@@ -33,7 +32,6 @@ const BasePreset = () => [
   UtilPlugin,
   LogsPlugin,
   ViewPlugin,
-  ViewLegacyPlugin,
   SpecPlugin,
   ErrPlugin,
   IconsPlugin,

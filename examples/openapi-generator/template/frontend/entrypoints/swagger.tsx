@@ -1,3 +1,5 @@
+import "@/lib/node-globals"
+
 import "@/styles/application.css"
 import "@/styles/swagger.css"
 

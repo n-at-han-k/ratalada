@@ -37,7 +37,7 @@ function padString(n, string) {
 OperationLink.propTypes = {
   getComponent: PropTypes.func.isRequired,
   link: ImPropTypes.orderedMap.isRequired,
-  name: PropTypes.String
+  name: PropTypes.string
 }
 
 export default OperationLink

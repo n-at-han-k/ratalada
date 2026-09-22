@@ -146,6 +146,7 @@ def generate(root)
 
   write(File.join(root, "db/migrate/001_schema.rb"), schema_migration)
   write(File.join(root, "db/migrate/002_route_keys.rb"), keys_migration)
+
   FileUtils.rm_rf(File.join(root, "tmp"))
 
   puts "#{paths.size} pages, #{definitions.size} components, #{resources.size} relations"

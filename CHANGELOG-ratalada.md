@@ -6,6 +6,22 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-10-18
+
+### Changed
+
+- **`Frontends::ProtocolRoutes::App` is a `Protocol::HTTP::Middleware`.** It
+  subclasses it rather than reimplementing the interface by hand, so it gains
+  `#delegate` and inherits a `#close` that passes shutdown down the chain
+  instead of swallowing it. `ProtocolRoutes.build` wraps the `Server.run`
+  block in `Protocol::HTTP::Middleware.for(&block)` on the way in, which is
+  what gives the bottom of the chain the no-op `#close` a delegate needs.
+  Nothing changes for `Server.run` or `Server.use`; only code that builds the
+  app itself is affected, and `App.new` now wants a delegate answering `#call`
+  and `#close` rather than a bare `Proc` — build it with
+  `Ratalada::Frontends::ProtocolRoutes.build(block)`, or wrap the proc in
+  `Protocol::HTTP::Middleware.for(&block)` yourself.
+
 ## [4.0.0] - 2026-10-08
 
 ### Changed
@@ -277,6 +293,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `ratalada` gem, add `gem "ratalada-sinatra"` (or `gem "ratalada-grape"`) to
   your Gemfile. No code changes — the `require` line stays the same.
 
+[4.1.0]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v4.1.0
 [3.1.0]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v3.1.0
 [3.0.0]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v3.0.0
 [2.2.0]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v2.2.0

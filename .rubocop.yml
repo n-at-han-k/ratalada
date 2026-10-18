@@ -114,7 +114,7 @@ Local/UseTap:
 Local/CommentStructure:
   Enabled: true
 
-  MaximumWords: 30
+  MaximumWords: 10
   BaseWords: 10
   WordsPerLine: 3
   ModuleWords: 10

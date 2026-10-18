@@ -72,7 +72,7 @@ RSpec.describe "Ratalada configuration" do
       end
     end
 
-    # The constructor coerces before validation, so a numeric string is fine.
+    # The constructor coerces before validation, so numeric strings pass.
     it "accepts a numeric string count" do
       Server.run(count: "2") { |_request| "ok" }
 

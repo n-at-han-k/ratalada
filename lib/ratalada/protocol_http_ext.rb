@@ -14,7 +14,7 @@ module Protocol
 
       def reference = @reference ||= ::Protocol::URL::Reference.parse(path)
 
-      # The query string, "" when absent, as on the rack router.
+      # The query string, "" when absent, like the rack router.
       #
       # @returns [String] the query string.
       def query = reference.query || ""

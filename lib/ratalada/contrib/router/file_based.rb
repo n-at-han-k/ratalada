@@ -12,7 +12,7 @@ module Ratalada
 
         module_function
 
-        # Evaluates every route file under the directory into the app class.
+        # Evaluates every route file under the directory into the app.
         #
         # @example
         #   Server.run { Ratalada::Contrib::Router::FileBased.mount(self, "app") }
@@ -21,7 +21,7 @@ module Ratalada
         # @parameter directory [String] the route file root.
         # @returns [void]
         def mount(app, directory)
-          # The adapter says how its frontend spells a placeholder; the default is `:name`, which is what hanami and grape read.
+          # The adapter spells placeholders; `:name` suits hanami and grape.
           if app.respond_to?(:route_spelling)
             spelling = app.route_spelling
           else
@@ -30,7 +30,8 @@ module Ratalada
 
           map = build_map(directory, **spelling)
 
-          # An adapter that can give each route file its own class does, so a _layout.rb's `use`, `set`, `before` and `error` reach only the files below it. Without that the whole tree shares one class and a nested layout's filter fires for every route in the app.
+          # Per-file classes where the adapter can, so `_layout.rb` scopes downward.
+          # One shared class makes a nested layout's filter fire everywhere.
           if app.respond_to?(:mount_files)
             app.mount_files(app, map)
           else
@@ -49,7 +50,7 @@ module Ratalada
           Ratalada.frontend.build(proc { FileBased.mount(self, directory) })
         end
 
-        # A hash of route => the files that serve it, most specific first.
+        # Route => the files that serve it, most specific first.
         #
         # @example
         #   {
@@ -98,7 +99,7 @@ module Ratalada
           "#{prefix}#{route.delete_suffix("/")}".sub(/\A\z/, "/")
         end
 
-        # How specific a route is, as a list of per-segment weights.
+        # How specific a route is, as per-segment weights.
         #
         # @parameter route [String] the route path.
         # @returns [Array(Integer)] the segment weights, least specific last.

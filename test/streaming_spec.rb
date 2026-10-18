@@ -6,12 +6,16 @@ require "async"
 require "async/http/client"
 require "async/http/endpoint"
 
-# The rest of the suite calls apps in-process, which cannot say anything about a connection held open. This one boots falcon for real and reads from it over a socket, to prove the two things that make live connections work: chunks reach the client as they are produced, and a request parked inside a handler does not stop another request from being served.
+# The rest of the suite calls apps in-process.
+# That says nothing about a connection held open.
+# This boots falcon for real and reads over a socket.
+# It proves chunks reach the client as they are produced.
+# And that a parked request does not block another.
 RSpec.describe "streaming over falcon" do
   STEPS = 3
   GAP = 0.1
 
-  # An SSE body: rack calls #each and falcon writes every chunk out as it is yielded. The sleep parks this request's fiber, so the worker stays free.
+  # An SSE body: #each yields chunks, sleep parks the fiber.
   class Events
     def each
       STEPS.times do |i|
@@ -25,7 +29,8 @@ RSpec.describe "streaming over falcon" do
   let(:endpoint) { Async::HTTP::Endpoint.parse("http://127.0.0.1:#{port}") }
 
   before do
-    # Force the memo before forking: `let` is lazy, and a child that evaluated it for itself would bind a different port than the parent polls.
+    # Force the memo before forking: `let` is lazy.
+    # A child evaluating it would bind a different port.
     bound = port
 
     @pid = fork do
@@ -61,7 +66,8 @@ RSpec.describe "streaming over falcon" do
         response.close
       end
 
-      # Mid-stream, over its own connection: the fiber sleeping inside the SSE body must not delay this.
+      # Mid-stream, over its own connection.
+      # The sleeping SSE fiber must not delay this.
       sleep(GAP * 1.5)
       pong_body = Async::HTTP::Client.new(endpoint).get("/ping").read
       ponged_at = elapsed
@@ -74,7 +80,8 @@ RSpec.describe "streaming over falcon" do
     expect(ticks.map(&:first))
       .to eq(["data: tick 0\n\n", "data: tick 1\n\n", "data: tick 2\n\n"])
 
-    # Buffered-until-close would land every chunk at the same instant; each one has to show up a gap after the one before it.
+    # Buffered-until-close would land every chunk at the same instant.
+    # Each must show up a gap after the one before.
     ticks.each_cons(2) do |(_, before), (_, after)|
       expect(after - before)
         .to be >= (GAP * 0.8), "chunks arrived in a batch: #{ticks.inspect}"

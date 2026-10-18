@@ -16,7 +16,7 @@ module Mustermann
     NOT_FOUND = "+not-found"
     NOT_FOUND_CAPTURE = "unmatched"
 
-    # Turns an Expo Router file path into the route it serves.
+    # Turns an Expo Router file path into its route.
     #
     # @parameter string [String] the file path, relative to the route root.
     # @returns [String] the route it serves.

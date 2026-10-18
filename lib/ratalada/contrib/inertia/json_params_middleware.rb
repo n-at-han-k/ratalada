@@ -5,8 +5,7 @@ require "json"
 module Ratalada
   module Contrib
     module Inertia
-      # The Inertia client posts JSON, which Sinatra does not read into `params`.
-      # This parses the body into the hash Rack::Request builds `params` from.
+      # Parses the JSON Inertia posts, which Sinatra ignores, into `params`.
       class JsonParamsMiddleware
         def initialize(app) = @app = app
 

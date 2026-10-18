@@ -12,7 +12,7 @@ module RackEnv
     }
   end
 
-  # Tags the response on the way out, so a spec can prove the middleware ran around the route rather than instead of it.
+  # Tags the response, proving the middleware wrapped the route.
   def header_tagging_middleware(tag)
     Class.new do
       define_method(:initialize) { |app| @app = app }
@@ -24,7 +24,7 @@ module RackEnv
     end
   end
 
-  # Records its name in the env on the way in, so env["tags"] reads as the order the stack was entered: outermost first.
+  # Records its name in env["tags"]: outermost first.
   def env_tagging_middleware(name)
     Class.new do
       define_method(:initialize) { |app| @app = app }
@@ -35,7 +35,7 @@ module RackEnv
     end
   end
 
-  # Counts its own instantiations, to prove middleware is built at boot rather than per request.
+  # Counts its own instantiations: built at boot, not per request.
   def counting_middleware(counter)
     Class.new do
       define_method(:initialize) do |app|

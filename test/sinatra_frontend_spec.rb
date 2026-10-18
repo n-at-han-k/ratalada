@@ -2,7 +2,10 @@
 
 Adapter.load("ratalada/sinatra")
 
-# The Sinatra frontend class-evals the Server.run block into a Sinatra::Base subclass and serves an instance of it. Sinatra::Base exposes `use`, so the resulting rack app can be wrapped in middleware exactly like any other Rack builder — this spec proves that path survives the frontend intact.
+# The Sinatra frontend class-evals the block into a Sinatra::Base subclass.
+# It serves an instance of it.
+# Sinatra::Base exposes `use`, so middleware wraps it normally.
+# This spec proves that path survives the frontend intact.
 RSpec.describe "Sinatra frontend", adapter: "ratalada/sinatra" do
   let(:app) do
     middleware = header_tagging_middleware("sinatra-ran")

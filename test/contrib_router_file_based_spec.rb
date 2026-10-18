@@ -60,7 +60,7 @@ RSpec.describe Ratalada::Contrib::Router::FileBased do
         ],
       )
 
-      # A layout applies below itself only: /docs sees the root one, nothing else.
+      # A layout applies below itself only: /docs sees the root.
       expect(map.fetch("/docs")).to eq([File.join(root, "_layout.rb"), File.join(root, "docs.rb")])
     end
   end
@@ -81,7 +81,7 @@ RSpec.describe Ratalada::Contrib::Router::FileBased do
       "pulls/[index].rb",
       "pulls/[index].[diffType].rb",
     ) do |map, _root|
-      # Both match "/pulls/7.diff"; the one that spells the dot means it.
+      # Both match "/pulls/7.diff"; the one spelling the dot means it.
       expect(map.keys).to eq(["/pulls/:index.:diffType", "/pulls/:index"])
     end
   end

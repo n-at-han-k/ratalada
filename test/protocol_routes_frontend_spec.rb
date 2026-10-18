@@ -2,7 +2,10 @@
 
 Adapter.load("ratalada/async")
 
-# Requiring ratalada/async swaps the default rack router for this one, so the Server.run block on that backend is routed in Protocol::HTTP terms: a Protocol::HTTP::Request in, a Protocol::HTTP::Response out, no env and no triplet anywhere. The patterns the block writes are the same ones every other backend matches, which is the whole point of swapping it silently.
+# Requiring ratalada/async swaps the default rack router for this one.
+# Routed in Protocol::HTTP terms: a request in, a response out.
+# No env and no triplet anywhere.
+# The patterns are the same ones every other backend matches.
 RSpec.describe "Protocol::HTTP routes frontend", adapter: "ratalada/async" do
   def build(&block) = Ratalada::Frontends::ProtocolRoutes.build(block)
 
@@ -33,7 +36,8 @@ RSpec.describe "Protocol::HTTP routes frontend", adapter: "ratalada/async" do
     expect(app.call(request("GET", "/hi?name=nathan")).body.join).to eq("hi nathan")
   end
 
-  # The rack frontend's #query is "" when there is no query string; this one matches it so a pattern means the same thing on either backend.
+  # The rack frontend's #query is "" without a query string.
+  # This matches, so a pattern means the same on both.
   it "deconstructs to verb, path and query like the rack router" do
     seen = nil
     app = build do |request|
@@ -48,7 +52,8 @@ RSpec.describe "Protocol::HTTP routes frontend", adapter: "ratalada/async" do
     expect(seen).to eq(["GET", "/users", ""])
   end
 
-  # There is no wrapper: the handler gets the object the server built, so the whole Protocol::HTTP::Request is in scope and #body is the body itself.
+  # No wrapper: the handler gets the object the server built.
+  # The whole Protocol::HTTP::Request is in scope, #body included.
   it "hands the router the server's own request" do
     seen = nil
     app = build do |request|
@@ -61,7 +66,8 @@ RSpec.describe "Protocol::HTTP routes frontend", adapter: "ratalada/async" do
     expect(seen).to be(message)
   end
 
-  # The point of dropping the adapter: #body is a Readable that can be handed straight back as the response body, so nothing is buffered in between.
+  # The point of dropping the adapter: #body is a Readable.
+  # Hand it straight back and nothing is buffered between.
   it "passes the request body through as the response body" do
     app = build do |request|
       case request
@@ -95,7 +101,10 @@ RSpec.describe "Protocol::HTTP routes frontend", adapter: "ratalada/async" do
     expect(app.call(request("GET", "/there")).body.join).to eq("hi /there")
   end
 
-  # Body::Readable#call(stream) is how a body writes itself out, so a body answers #call. Returning one has to mean "this is the response", not "call this" — the pass-through test above is what pins the ordering, and this is the same trap from the other side: a Response answers nothing.
+  # Body::Readable#call(stream) is how a body writes itself out.
+  # So a body answers #call: returning one means the response.
+  # The pass-through above pins the ordering.
+  # Same trap from the other side: a Response answers nothing.
   it "passes a Protocol::HTTP::Response through untouched" do
     response = Protocol::HTTP::Response[204, {}, nil]
     app = build { |_request| response }

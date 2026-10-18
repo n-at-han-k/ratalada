@@ -5,7 +5,8 @@ require "ratalada"
 require "dry/configurable/test_interface"
 require "stringio"
 
-# Global config is exercised by several specs; reset it to defaults after each so configured values never leak between them.
+# Several specs exercise global config; reset to defaults after each.
+# Configured values never leak between them.
 Ratalada.enable_test_interface
 
 Dir[File.expand_path("support/**/*.rb", __dir__)].sort.each { |file| require file }
@@ -22,7 +23,8 @@ RSpec.configure do |config|
   config.include BackendControl
   config.include_context "with a backend", :backend
 
-  # `adapter: "ratalada/roda"` on a group skips it when that adapter is not in the active bundle. Adapter.load at the top of the file did the requiring.
+  # `adapter: "ratalada/roda"` skips a group when that adapter is absent.
+  # Adapter.load at the top of the file did the requiring.
   config.before do |example|
     path = example.metadata[:adapter]
 
@@ -31,7 +33,9 @@ RSpec.configure do |config|
     end
   end
 
-  # backend and frontend are settings too, and requiring ratalada/falcon or ratalada/sinatra registers them once, at load — a plain reset would drop what the requires set up and leave later examples with no backend.
+  # backend and frontend are settings too.
+  # Requiring ratalada/falcon or ratalada/sinatra registers them once, at load.
+  # A plain reset would leave later examples with no backend.
   config.after do
     backend = Ratalada.config.backend
     frontend = Ratalada.config.frontend

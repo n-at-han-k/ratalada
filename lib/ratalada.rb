@@ -27,7 +27,7 @@ module Ratalada
   end
 
   class << self
-    # The backend runs a rack app; the frontend builds one from Server.run.
+    # The backend runs a rack app; the frontend builds it.
     #
     # @returns [Object] the configured backend.
     def backend
@@ -46,14 +46,14 @@ module Ratalada
     end
   end
 
-  # Rack::Request plus just enough sugar to pattern match on, so everything rack already parses — params, cookies, headers, host, ip, session — comes along for free.
+  # Rack::Request plus pattern matching; params, cookies, headers come free.
   class Request < ::Rack::Request
     # @returns [String] the request method; `path` is PATH_INFO, never rack's SCRIPT_NAME + PATH_INFO.
     def verb  = env["REQUEST_METHOD"]
     def path  = env["PATH_INFO"]
     def query = env["QUERY_STRING"]
 
-    # The whole request body as a String, memoized because rack 3 reads once.
+    # The whole request body, memoized because rack 3 reads once.
     #
     # @returns [String] the body.
     def body = @body ||= read
@@ -75,7 +75,8 @@ module Ratalada
     # The default DSL: the Server.run block is a router.
     module Routes
       def self.build(block)
-        # Rack::Utils' helpers (escape_html, parse_query, set_cookie_header, ...) are callable unqualified inside the block, with no include at the call site and without instance_exec'ing it — self and ivars in the block stay the caller's. The include goes on the singleton of the object the block was written in, so nothing else in the process sees it, and since Rack::Utils is module_function'd they arrive as private methods that a receiver's own escape/status_code still overrides. ArgumentError: a C-level proc, which has no binding (&:symbol, #curry). TypeError: a frozen receiver. Neither can take the include; skip it.
+        # Rack::Utils' helpers work unqualified inside the block; self is unchanged.
+        # ArgumentError: a C-level proc. TypeError: a frozen receiver.
         begin
           block.binding.receiver.singleton_class.include(::Rack::Utils)
         rescue ArgumentError, TypeError
@@ -101,7 +102,7 @@ module Ratalada
 
         private
 
-          # A handler that answers #call is called; every other shape is a response.
+          # A callable handler is called; anything else is the response.
           #
           # @parameter handler [Object] the router's return value.
           # @parameter request [Request] the current request.
@@ -186,11 +187,12 @@ module Ratalada
         Ratalada.backend.run(to_app(block), host: config.host, port: config.port, count: config.count)
       end
 
-      # Wraps the frontend's app in the collected middleware; the first `use` is outermost.
+      # Wraps the frontend's app in the collected middleware.
       #
       # @parameter block [Proc] the Server.run body.
       # @returns [Object] the rack or Protocol::HTTP app.
       def to_app(block)
+        # The first `use` ends up outermost.
         @middleware.reverse.inject(Ratalada.frontend.build(block)) do |inner, (klass, args, blk)|
           klass.new(inner, *args, &blk)
         end
@@ -204,7 +206,7 @@ unless defined?(Server)
   Server = Ratalada::Server
 end
 
-# Core settings. Contrib gems (ratalada-contrib et al.) register theirs the same way — Ratalada.setting at the bottom of their own file.
+# Core settings. Contrib gems register theirs the same way.
 Ratalada.setting :backend
 Ratalada.setting :frontend, default: Ratalada::Frontends::Routes
 Ratalada.setting :host, default: Ratalada::DEFAULT_HOST

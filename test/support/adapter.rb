@@ -13,9 +13,10 @@ module Adapter
 
     private
 
-      # Requiring an adapter sets Ratalada.frontend as a side effect; put the default router back so the rest of the suite (Server.run specs) keeps building via Frontends::Routes.
+      # Requires the adapter, and puts the default router back.
       def try_require(path)
         require path
+        # Requiring an adapter sets Ratalada.frontend as a side effect.
         Ratalada.config.frontend = Ratalada::Frontends::Routes
         true
       rescue LoadError

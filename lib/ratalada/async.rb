@@ -17,36 +17,29 @@ module Ratalada
       # @returns [Boolean] false.
       def self.rack? = false
 
-      def self.build(block) = App.new(block)
+      # The router block, with the no-op #close a delegate needs.
+      #
+      # @parameter block [Proc] the Server.run body.
+      # @returns [App] the frontend app.
+      def self.build(block) = App.new(::Protocol::HTTP::Middleware.for(&block))
 
-      # Server.use needs nothing special here: it chains `klass.new(inner, *args)`, which is exactly Protocol::HTTP::Middleware's interface -- `new(delegate)` answering `call(request)`. So middleware on this frontend is Protocol::HTTP middleware, chained with no adapter anywhere. Rack middleware belongs to a rack frontend, where the backend adapts the lot in one go.
-
-      class App
-        def initialize(router)
-          @router = router
-        end
-
+      class App < ::Protocol::HTTP::Middleware
         # Hands the router the server's own request, unwrapped.
         #
         # @parameter request [Protocol::HTTP::Request] the request as it arrived.
         # @returns [Object] the handler's response.
         def call(request)
           begin
-            handler = @router.call(request)
+            handler = super
           rescue NoMatchingPatternError
             handler = nil
           end
           respond(handler, request)
         end
 
-        # The bottom of the middleware chain; delegates on shutdown.
-        #
-        # @returns [nil] nothing to close.
-        def close = nil
-
         private
 
-          # A handler object's #call is invoked; a Readable body is returned as-is.
+          # A callable handler is called; anything else is the response.
           #
           # @parameter handler [Object] the router's return value.
           # @parameter request [Protocol::HTTP::Request] the current request.
@@ -57,7 +50,7 @@ module Ratalada
               ::Protocol::HTTP::Response[404, { "content-type" => "text/plain" }, ["not found"]]
             when String
               ::Protocol::HTTP::Response[200, { "content-type" => "text/plain" }, [handler]]
-            # A body handed back as-is -- most usefully the request's own, which makes an echo or a proxy a pass-through, nothing buffered.
+            # A body handed back as-is: an echo or proxy, unbuffered.
             when ::Protocol::HTTP::Body::Readable
               ::Protocol::HTTP::Response[200, {}, handler]
             when Array
@@ -89,7 +82,7 @@ module Ratalada
         server = ::Async::HTTP::Server.new(adapt(app), endpoint)
 
         warn "ratalada: async listening on http://#{host}:#{port}"
-        # #run wraps itself in Async{}, which outside a reactor starts one and blocks until the accept loop ends.
+        # #run wraps itself in Async{}, blocking on the accept loop.
         server.run
       rescue Interrupt
         # clean shutdown
@@ -111,7 +104,7 @@ module Ratalada
 
   config.backend = Backends::AsyncHTTP
 
-  # Only the default is replaced. A frontend require sets config.frontend itself, so `require "ratalada/sinatra"` on either side of this one keeps Sinatra (and its rack adapter) rather than racing with it.
+  # Only the default is replaced, so a required frontend wins.
   if config.frontend == Frontends::Routes
     config.frontend = Frontends::ProtocolRoutes
   end

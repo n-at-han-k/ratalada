@@ -23,7 +23,8 @@ Gem::Specification.new do |spec|
   spec.metadata["documentation_uri"] = spec.homepage
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  # The frontend adapters live in sibling gems (ratalada-sinatra, ratalada-grape) that share this lib/ tree, so this core gem ships only its own files: the DSL, the version, and the backends.
+  # Adapters live in sibling gems sharing this lib/ tree.
+  # This core gem ships the DSL, version and backends only.
   spec.files = %w[
     lib/ratalada.rb
     lib/ratalada/version.rb

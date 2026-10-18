@@ -23,12 +23,12 @@ module Ratalada
             status, headers, body = convert_to_location_response!(headers, body)
           end
 
-          # Only 301/302 are rewritten to 303: a 303 already forces a GET on follow, and 307/308 preserve the request method by design.
+          # Only 301/302 become 303; 307/308 preserve the method by design.
           if inertia_non_get_redirect?(env, status)
             status = 303
           end
 
-          # A response with X-Inertia-Location is already a full page visit — nothing to refresh.
+          # X-Inertia-Location is already a full page visit; nothing to refresh.
           if stale_inertia_get?(env) && !headers["X-Inertia-Location"]
             force_refresh(env)
           else
@@ -38,7 +38,7 @@ module Ratalada
 
         private
 
-          # Whether a redirect points at another origin, which needs a full visit.
+          # Whether a redirect crosses origins, which needs a full visit.
           #
           # @parameter env [Hash] the rack env.
           # @parameter status [Integer] the response status.

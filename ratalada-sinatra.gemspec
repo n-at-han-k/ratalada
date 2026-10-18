@@ -25,7 +25,7 @@ Gem::Specification.new do |spec|
   spec.metadata["documentation_uri"] = spec.homepage
   spec.metadata["rubygems_mfa_required"] = "true"
 
-  # Shares the lib/ tree with ratalada and ratalada-grape; ships only the Sinatra adapter file.
+  # Shares the lib/ tree; ships only the Sinatra adapter file.
   spec.files = %w[
     lib/ratalada/sinatra.rb
     lib/ratalada/sinatra/version.rb
@@ -33,7 +33,8 @@ Gem::Specification.new do |spec|
   ]
   spec.require_paths = ["lib"]
 
-  # Derived, not written out: this adapter is only ever developed and tested against the core sitting beside it in this repo, so the major it supports is that core's major. Writing the number here means every core major bump silently strands every adapter until someone edits four files.
+  # Derived: this adapter tracks the core beside it in-repo.
+  # Writing the major out strands every adapter on each bump.
   spec.add_dependency "ratalada", "~> #{Ratalada::VERSION.split(".").first}.0"
   spec.add_dependency "sinatra"
 

@@ -49,9 +49,9 @@ module Ratalada
       def cache(...) = ::InertiaRails::CachedProp.new(...)
       def scroll(metadata = nil, **options, &block) = ::InertiaRails::ScrollProp.new(metadata: metadata, **options, &block)
 
-      # Registers a shared-prop block, run in the request context on every inertia render and deep-merged under the page props.
+      # Registers a shared-prop block, run on every inertia render.
       #
-      # @parameter block [Proc] produces the shared props.
+      # @parameter block [Proc] produces the shared props, called in the request context and deep-merged under the page props.
       # @returns [Array] the registered share blocks.
       def share(&block)
         unless block
@@ -63,10 +63,11 @@ module Ratalada
 
       def share_props(&block) = share(&block)
 
-      # The asset version sent with every page object. An app-defined page_version setting wins over inertia_version; either may be callable, and whatever comes out is stringified.
+      # The asset version sent with every page object.
       #
       # @returns [String] the configured version, stringified.
       def current_version
+        # page_version wins over inertia_version; either may be callable.
         config = Ratalada.config
         if config.respond_to?(:page_version)
           version = config.page_version
@@ -84,7 +85,7 @@ unless defined?(::Inertia)
   ::Inertia = Ratalada::Contrib::Inertia
 end
 
-# Contrib settings, registered on the core config exactly like the core's own.
+# Contrib settings, registered on the core config.
 Ratalada.setting :inertia_version, default: "1"
 Ratalada.setting :inertia_layout, default: :layout
 Ratalada.setting :inertia_encrypt_history, default: false

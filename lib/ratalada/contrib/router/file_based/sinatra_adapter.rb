@@ -10,12 +10,13 @@ module Ratalada
       module FileBased
         # Teaches Sinatra `route_prefix`.
         module SinatraAdapter
-          # Expo spelling, kept all the way to the pattern. Sinatra's own syntax has no way to say `[user-id]`: `:user-id` reads as the capture `user` followed by the literal `-id`, so a hyphenated parameter silently routes nowhere. Mustermann::Expo is the pattern the file path already is.
+          # Expo spelling, kept to the pattern: Sinatra cannot spell `[user-id]`.
+          # `:user-id` reads as capture `user` then literal `-id`, routing nowhere.
           SPELLING = {placeholder: "[%s]", catch_all: "[...%s]"}.freeze
 
           def route_spelling = SPELLING
 
-          # Gives each route file its own Sinatra subclass, chained as middleware.
+          # Gives each route file a Sinatra subclass, chained as middleware.
           #
           # @parameter parent [Class] the app the subclasses mount on.
           # @parameter map [Hash] route prefix => the files under it.

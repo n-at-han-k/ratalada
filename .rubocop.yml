@@ -113,6 +113,8 @@ Local/UseTap:
 
 Local/CommentStructure:
   Enabled: true
+  Exclude:
+    - "cops/*"
 
   MaximumWords: 10
   BaseWords: 10

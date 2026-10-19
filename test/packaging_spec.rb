@@ -43,6 +43,24 @@ RSpec.describe "packaging" do
     end
   end
 
+  describe "ratalada-contrib.gemspec" do
+    # inertia_rails is the only dependency whose internals contrib calls --
+    # PropsResolver and PropEvaluator, in Contrib::Inertia::Response#to_h -- so a
+    # version it cannot call must fail the resolution rather than the first render.
+    # 3.23 dropped the keyword arguments on PropEvaluator#initialize; the
+    # contrib_inertia_spec page object test is the other half of this guard.
+    it "requires an inertia_rails the bundle resolved" do
+      require "inertia_rails/version"
+
+      dep = gemspec("ratalada-contrib").dependencies.find { |d| d.name == "inertia_rails" }
+      installed = Gem::Version.new(InertiaRails::VERSION)
+
+      expect(dep).not_to be_nil, "ratalada-contrib must depend on inertia_rails"
+      expect(dep.requirement.satisfied_by?(installed))
+        .to be(true), "the gemspec wants inertia_rails #{dep.requirement}, the bundle has #{installed}"
+    end
+  end
+
   ADAPTERS.each do |name|
     describe "#{name}.gemspec" do
       # `gem kit bump --gem <name>` rewrites the version file.

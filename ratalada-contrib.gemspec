@@ -31,4 +31,9 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "ratalada", "~> #{Ratalada::VERSION.split(".").first}.0"
   spec.add_dependency "mustermann", "> 2"
+
+  # 3.22.0 ONLY: 3.23 dropped the keyword arguments on
+  # InertiaRails::PropEvaluator#initialize, which Contrib::Inertia::Response#to_h
+  # passes scroll_intent through, so every render raises ArgumentError on it.
+  spec.add_dependency "inertia_rails", "~> 3.22.0"
 end

@@ -6,6 +6,19 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-10-19
+
+### Changed
+
+- **`ratalada/async` no longer loads protocol-rack unless a rack frontend is
+  in use.** Requiring the backend installs `Frontends::ProtocolRoutes` over
+  the default, and a Protocol frontend never touches the adapter, so
+  `require "protocol/rack/adapter"` at the top of the file pulled the gem in
+  for nothing. It now happens inside `Backends::AsyncHTTP.adapt`, on the
+  branch `Ratalada.rack_frontend?` takes — so requiring a rack frontend
+  (sinatra, grape, hanami, roda, or the core's own `Frontends::Routes`) loads
+  it exactly as before, whichever order the requires come in.
+
 ## [4.1.0] - 2026-10-18
 
 ### Changed
@@ -293,6 +306,7 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `ratalada` gem, add `gem "ratalada-sinatra"` (or `gem "ratalada-grape"`) to
   your Gemfile. No code changes — the `require` line stays the same.
 
+[4.1.1]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v4.1.1
 [4.1.0]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v4.1.0
 [3.1.0]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v3.1.0
 [3.0.0]: https://github.com/n-at-han-k/ratalada/releases/tag/ratalada-v3.0.0

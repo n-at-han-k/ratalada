@@ -19,7 +19,10 @@ gem "dry-configurable", "~> 1.4"
 #
 gem "grape", "~> 3.2.0" 
 gem "hanami-api"
-gem "inertia_rails", "~> 3.22"
+# 3.22.0 ONLY: 3.23 dropped the keyword arguments on
+# InertiaRails::PropEvaluator#initialize, which Contrib::Inertia::Response#to_h
+# passes scroll_intent through, so every render raises ArgumentError on it.
+gem "inertia_rails", "~> 3.22.0"
 gem "roda"
 gem "sinatra"
 gem "vite_ruby", "~> 3.9"

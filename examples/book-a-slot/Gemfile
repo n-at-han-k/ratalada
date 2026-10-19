@@ -7,7 +7,10 @@ gem "ratalada-contrib", "~> 3.1.0"
 gem "ratalada-sinatra"
 
 gem "falcon"
-gem "inertia_rails", "~> 3.22"
+# 3.22.0 ONLY: 3.23 dropped the keyword arguments on
+# InertiaRails::PropEvaluator#initialize, which Contrib::Inertia::Response#to_h
+# passes scroll_intent through, so every render raises ArgumentError on it.
+gem "inertia_rails", "~> 3.22.0"
 
 gem "sequel"
 gem "extralite-bundle"

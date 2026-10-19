@@ -4,7 +4,6 @@ require "async/http/server"
 require "async/http/endpoint"
 require "protocol/http"
 require "protocol/url"
-require "protocol/rack/adapter"
 require_relative "protocol_http_ext"
 require_relative "../ratalada"
 
@@ -94,6 +93,11 @@ module Ratalada
       # @returns [Object] the adapted app.
       def adapt(app)
         if Ratalada.rack_frontend?
+          # Required here rather than at the top: a Protocol frontend -- which is what
+          # this backend installs over the default -- never touches the adapter, so
+          # requiring it on load pulls protocol-rack in for nothing.
+          require "protocol/rack/adapter"
+
           ::Protocol::Rack::Adapter.new(app)
         else
           app

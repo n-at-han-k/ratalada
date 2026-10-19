@@ -6,6 +6,30 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-10-19
+
+### Added
+
+- **`inertia_rails` is a dependency of the gem,** constrained to
+  `~> 3.22.0`. `Ratalada::Contrib::Inertia` has always needed it — the prop
+  factories and `Ratalada::Contrib::Inertia::Response` delegate to
+  `InertiaRails`' own prop classes, `PropsResolver` and `PropEvaluator` — but
+  the gemspec left it to your bundle, so the version you resolved was whatever
+  your Gemfile asked for. It is unconditional: bundling `ratalada-contrib` for
+  `Ratalada::Contrib::Vite` alone now installs `inertia_rails` too.
+
+### Fixed
+
+- **An inertia render no longer raises `ArgumentError` under `inertia_rails`
+  3.23.** 3.23 dropped the keyword arguments on
+  `InertiaRails::PropEvaluator#initialize`, and
+  `Ratalada::Contrib::Inertia::Response#to_h` builds its evaluator with
+  `scroll_intent:` (the `X-Inertia-Infinite-Scroll-Merge-Intent` header), so
+  every `inertia` and `render inertia:` call raised on it. The `~> 3.22.0`
+  constraint holds the gem on 3.22.x, which turns that into a resolution
+  conflict at `bundle install` if your Gemfile pins 3.23 or later, rather than
+  a failure on the first render.
+
 ## [4.0.0] - 2026-10-08
 
 ### Changed

@@ -322,7 +322,7 @@ DEPENDENCIES
   gem_kit-release (~> 0.3)
   grape (~> 3.2.0)
   hanami-api
-  inertia_rails (~> 3.22)
+  inertia_rails (~> 3.22.0)
   lefthook (~> 2.1)
   mini_portile2
   protocol-smtp (~> 0.1)
